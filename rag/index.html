@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RAG System Notes — Sajid Hussain</title>
+
+    <link rel="stylesheet" href="../styles.css">
+
+    <style>
+        .rag-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        .project-header {
+            margin-bottom: 70px;
+        }
+
+        .project-label {
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            opacity: 0.6;
+            margin-bottom: 20px;
+        }
+
+        .project-header h1 {
+            font-size: clamp(42px, 7vw, 80px);
+            line-height: 0.95;
+            margin: 0 0 30px;
+        }
+
+        .project-description {
+            max-width: 700px;
+            font-size: 20px;
+            line-height: 1.6;
+            opacity: 0.75;
+        }
+
+        .modules-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(128,128,128,.3);
+            padding-bottom: 15px;
+        }
+
+        .modules-header h2 {
+            margin: 0;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .module-count {
+            font-size: 13px;
+            opacity: .6;
+        }
+
+        .module-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module {
+            display: grid;
+            grid-template-columns: 70px 1fr 30px;
+            align-items: center;
+            padding: 22px 10px;
+            border-bottom: 1px solid rgba(128,128,128,.2);
+            text-decoration: none;
+            color: inherit;
+            transition: padding .2s ease, opacity .2s ease;
+        }
+
+        .module:hover {
+            padding-left: 20px;
+            opacity: .65;
+        }
+
+        .module-number {
+            font-size: 13px;
+            opacity: .45;
+        }
+
+        .module-title {
+            font-size: 18px;
+        }
+
+        .module-arrow {
+            font-size: 18px;
+            opacity: .5;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 50px;
+            font-size: 14px;
+            text-decoration: none;
+            color: inherit;
+            opacity: .6;
+        }
+
+        .back-link:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .rag-page {
+                padding: 50px 20px;
+            }
+
+            .module {
+                grid-template-columns: 50px 1fr 20px;
+                padding: 18px 5px;
+            }
+
+            .module-title {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="rag-page">
+        <a href="../work.html" class="back-link">
+            ← Back to Work
+        </a>
+        <header class="project-header">
+            <div class="project-label">
+                GENERATIVE AI · RAG
+            </div>
+            <h1>Multi-Agent RAG System</h1>
+            <p class="project-description">
+                Engineering notes on a production-style RAG system: ingestion,
+                retrieval, reranking, orchestration, context assembly and
+                evaluation. Written as interview prep, mapped to the real pipeline.
+            </p>
+        </header>
+        <section>
+            <div class="modules-header">
+                <h2>Project Notes</h2>
+                <div class="module-count">
+                    1 section
+                </div>
+            </div>
+            <div class="module-list">
+                <a href="01-context-failure-modes.html" class="module">
+                    <span class="module-number">01</span>
+                    <span class="module-title">Context Failure Modes in My RAG Pipeline</span>
+                    <span class="module-arrow">↗</span>
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

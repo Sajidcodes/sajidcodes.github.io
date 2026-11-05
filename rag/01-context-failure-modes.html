@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>01 — Context Failure Modes | RAG System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="../styles.css" />
+
+  <style>
+    .notes-page { max-width: 850px; margin: 0 auto; padding: 80px 24px; }
+    .back-link { display: inline-block; margin-bottom: 60px; font-size: 14px; text-decoration: none; color: inherit; opacity: 0.6; }
+    .back-link:hover { opacity: 1; }
+    .section-number { font-family: "DM Mono", monospace; font-size: 13px; letter-spacing: 0.12em; opacity: 0.5; text-transform: uppercase; }
+    .notes-page h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.05; margin: 15px 0 20px; }
+    .article-subtitle { font-size: 20px; line-height: 1.6; opacity: 0.65; margin-bottom: 60px; }
+    .article-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 60px; }
+    .article-meta span { font-family: "DM Mono", monospace; font-size: 12px; padding: 7px 10px; border: 1px solid rgba(128,128,128,0.3); border-radius: 4px; }
+    .notes { font-size: 17px; line-height: 1.8; }
+    .notes h2 { font-size: 30px; line-height: 1.2; margin-top: 70px; margin-bottom: 25px; }
+    .notes p { margin-bottom: 25px; }
+    .notes ul, .notes ol { padding-left: 25px; margin-bottom: 30px; }
+    .notes li { margin-bottom: 12px; }
+    .notes strong { font-weight: 600; }
+    .notes code { font-family: "DM Mono", monospace; font-size: 0.9em; }
+    .notes h3 { font-size: 21px; margin-top: 45px; margin-bottom: 15px; }
+    .notes pre { overflow-x: auto; padding: 18px 20px; margin: 0 0 30px; background: rgba(128,128,128,0.08); border-radius: 4px; font-size: 14px; line-height: 1.6; }
+    .callout { margin: 40px 0; padding: 25px 28px; border-left: 3px solid currentColor; background: rgba(128,128,128,0.06); }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+    .table-wrapper { overflow-x: auto; margin: 30px 0; }
+    .notes table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .notes th, .notes td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid rgba(128,128,128,0.25); }
+    .notes th { font-family: "DM Mono", monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .article-navigation { display: flex; justify-content: space-between; gap: 20px; margin-top: 90px; padding-top: 30px; border-top: 1px solid rgba(128,128,128,0.25); }
+    .article-navigation a { text-decoration: none; color: inherit; opacity: 0.65; }
+    .article-navigation a:hover { opacity: 1; }
+    @media (max-width: 600px) {
+      .notes-page { padding: 50px 20px; }
+      .notes-page h1 { font-size: 42px; }
+      .notes { font-size: 16px; }
+      .article-navigation { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="notes-page">
+
+    <a href="index.html" class="back-link">
+      ← Back to Multi-Agent RAG System
+    </a>
+
+    <div class="section-number">
+      01 · MULTI-AGENT RAG SYSTEM
+    </div>
+
+    <h1>Context Failure Modes in My RAG Pipeline</h1>
+
+    <p class="article-subtitle">
+      An LLM can reason correctly and still answer wrong when its context is wrong, conflicting, ambiguous or noisy. Here is where each failure can enter my pipeline, and the fix I would put at that stage.
+    </p>
+
+    <div class="article-meta">
+      <span>CONTEXT ENGINEERING</span>
+      <span>RETRIEVAL</span>
+      <span>INTERVIEW PREP</span>
+      <span>2026-11-05</span>
+    </div>
+
+    <article class="notes">
+
+      <div class="callout">
+        <strong>The system</strong>
+        <ul>
+          <li>Python orchestration with LangGraph nodes.</li>
+          <li>Chroma for vector storage, about 36K chunks across 11 sources.</li>
+          <li>A reranker stage (Cohere or a cross-encoder) to reorder candidates.</li>
+          <li>GPT-4o-mini for generation.</li>
+          <li>An evaluation harness with 100+ annotated traces.</li>
+        </ul>
+      </div>
+
+      <h2>The four failure modes, in one line each</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Failure</th><th>What happened</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Poisoning</strong></td><td>Wrong or outdated info entered context and was treated as true.</td><td>Retriever returns refund policy v1 (15 days) when v2 (45 days) is live.</td></tr>
+            <tr><td><strong>Clash</strong></td><td>Conflicting info entered with no rule for which wins.</td><td>v1 and v2 both retrieved, neither carries a version or effective date.</td></tr>
+            <tr><td><strong>Confusion</strong></td><td>Ambiguous instructions or overlapping tools led to the wrong action.</td><td>"Cancel my order" meant a refund; agent called <code>cancel_order</code>.</td></tr>
+            <tr><td><strong>Distraction</strong></td><td>Irrelevant material crowded out what the task needs.</td><td>Raw web-search HTML dumped into a refund conversation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Plus <strong>context rot</strong>: as a long-running agent accumulates turns and tool outputs, the model gets worse at using what is in the window. This happens before the token limit, so having room left does not prevent it.</p>
+
+      <h2>Mapping each failure to a stage</h2>
+
+      <h3>1 · Poisoning: check ingestion</h3>
+      <p><strong>Risk:</strong> Chroma holds outdated, duplicate or badly extracted chunks, and nothing stops them from being retrieved.</p>
+      <ul>
+        <li>Version metadata on every chunk (<code>version</code>, <code>effective_date</code>, <code>status</code>).</li>
+        <li>Freshness validation at ingest and active/inactive status per source.</li>
+        <li>Provenance on every retrieved chunk (source, page, ingest run).</li>
+        <li>Filter on metadata at query time, not just similarity: <code>filter={"status": "active"}</code>. Syntax varies by vector DB.</li>
+      </ul>
+
+      <h3>2 · Clash: check retrieval and reranking</h3>
+      <p><strong>Risk:</strong> the reranker puts two highly relevant chunks on top that contradict each other.</p>
+      <ul>
+        <li>Carry version and source through reranking. Don't strip metadata.</li>
+        <li>Define source authority (registry &gt; current policy &gt; FAQ &gt; archived).</li>
+        <li>Detect conflicting facts and resolve them <em>before</em> generation. Never leave version management to the LLM.</li>
+      </ul>
+
+      <h3>3 · Confusion: check LangGraph orchestration</h3>
+      <p><strong>Risk:</strong> nodes or tools with overlapping responsibilities.</p>
+      <ul>
+        <li>One clear responsibility per node.</li>
+        <li>Tool docstrings that state side effects and when <em>not</em> to use the tool ("this changes order status; it does NOT issue a refund").</li>
+        <li>Explicit conditional routing: intent → validate → route (refund / cancel / clarify) → human approval for money-moving actions.</li>
+        <li>Structured outputs between nodes, not free text.</li>
+      </ul>
+
+      <h3>4 · Distraction: check context assembly</h3>
+      <p><strong>Risk:</strong> too many chunks, verbose tool outputs and stale history all reach the prompt.</p>
+      <ul>
+        <li>Retrieval limits and a relevance threshold after reranking.</li>
+        <li>Trim tool output to what the next decision needs (title, snippet, url; top 3).</li>
+        <li>Route unrelated requests to a separate workflow instead of mixing them into the active task.</li>
+        <li>Compact task state in the prompt; full raw records kept separately for audit.</li>
+      </ul>
+
+      <h2>The pipeline I would build</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Node</th><th>Responsibility</th><th>Prevents</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>query_analysis</code></td><td>Understand intent</td><td>Confusion</td></tr>
+            <tr><td><code>query_rewrite</code></td><td>Improve the retrieval query</td><td>Poor recall</td></tr>
+            <tr><td><code>retrieve</code></td><td>Fetch candidate chunks, metadata-filtered</td><td>Poisoning, distraction</td></tr>
+            <tr><td><code>validate_sources</code></td><td>Check freshness and authority</td><td>Poisoning</td></tr>
+            <tr><td><code>rerank</code></td><td>Order by relevance</td><td>Distraction</td></tr>
+            <tr><td><code>detect_conflicts</code></td><td>Find contradictory evidence and resolve by authority</td><td>Clash</td></tr>
+            <tr><td><code>context_builder</code></td><td>Assemble a small, deduplicated, cited context</td><td>Distraction, rot</td></tr>
+            <tr><td><code>generate</code></td><td>Grounded answer with citations</td><td>All four</td></tr>
+            <tr><td><code>evaluate</code></td><td>Check quality and grounding</td><td>All four</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Key distinction</strong>
+        <p>Reranking improves <em>relevance</em>. Metadata filtering enforces <em>constraints</em>. Conflict detection finds <em>contradictions</em>. The context builder controls <em>what reaches the LLM</em>. A high rerank score does not make a document current or authoritative.</p>
+      </div>
+
+      <h2>The architectural change</h2>
+      <p>Before: retrieval output goes straight into the prompt.</p>
+      <pre><code>context = "\n\n".join(doc.page_content for doc in retrieved_docs)
+response = llm.invoke(prompt.format(context=context))</code></pre>
+      <p>After: a validation and assembly stage sits between retrieval and generation.</p>
+      <pre><code>def build_context(documents, k=5):
+    selected = []
+    for doc in documents:
+        m = doc.metadata
+        if m.get("status") != "active":
+            continue
+        selected.append({"source": m.get("source"),
+                         "version": m.get("version"),
+                         "content": doc.page_content})
+    return selected[:k]</code></pre>
+      <p>Production version adds date applicability, source authority, duplicate handling and conflict detection. Retrieved text is not trusted context until it passes this stage.</p>
+
+      <h2>Audit checklist for my pipeline</h2>
+      <ol>
+        <li>Inspect Chroma metadata for all 11 sources.</li>
+        <li>Check whether versions and timestamps are recorded.</li>
+        <li>Find whether outdated or duplicate chunks can reach results.</li>
+        <li>Compare top 5 chunks before and after reranking.</li>
+        <li>Check whether contradictory chunks are detected.</li>
+        <li>Inspect the <em>actual</em> prompt sent to GPT-4o-mini.</li>
+        <li>Measure tokens entering the generation step.</li>
+        <li>Inspect LangGraph state for stale tool outputs.</li>
+        <li>Write four test cases: poisoning, clash, confusion, distraction.</li>
+        <li>Run the eval harness before and after each fix.</li>
+      </ol>
+      <p>Retrieval, reranking and prompt assembly are three different stages, and each one can introduce a failure. Look at what the model actually receives, not just what Chroma returns.</p>
+
+      <h2>Interview answers</h2>
+
+      <p><strong>Q: Your retriever returns an outdated doc, the reranker scores it highest, and the model answers wrong. What failed?</strong><br>
+      Context poisoning. The model reasoned correctly from bad input. The fix goes upstream: version metadata, active-status filtering and source validation. Relevance is not authority.</p>
+
+      <p><strong>Q: Two nodes return different answers about the same policy, with no version info. What is it?</strong><br>
+      Context clash. I resolve it at the data layer with versioning and an authority order, not by hoping the model guesses the newer one.</p>
+
+      <p><strong>Q: The agent passes 30 raw tool responses and 20 irrelevant chunks to the LLM. What do you do?</strong><br>
+      Context filtering and compression: relevance threshold, trimmed tool outputs, a compact state object, and raw history moved to audit logs. Raising temperature or adding more system instructions does not fix this.</p>
+
+      <div class="callout">
+        <strong>Five rules</strong>
+        <ul>
+          <li>Garbage in, garbage out: a strong model can't fix bad input.</li>
+          <li>Relevance is not authority.</li>
+          <li>More tokens are not better. Quality beats quantity.</li>
+          <li>Tools need precise contracts: inputs, outputs, side effects.</li>
+          <li>Context is dynamic: what the agent needs changes as the task moves.</li>
+        </ul>
+      </div>
+
+    </article>
+
+    <nav class="article-navigation">
+      <a href="index.html">← All RAG System Sections</a>
+      <a href="../work.html">Back to Work →</a>
+    </nav>
+
+  </main>
+
+</body>
+</html>
