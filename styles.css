@@ -548,3 +548,18 @@ button, input, textarea, select { font: inherit; }
     max-width: 100%;
   }
 }
+
+.project-with-badge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.project-with-badge img {
+  display: block;
+  flex: none;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}
