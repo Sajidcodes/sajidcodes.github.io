@@ -559,7 +559,7 @@ button, input, textarea, select { font: inherit; }
 .project-with-badge img {
   display: block;
   flex: none;
-  width: 110px;
-  height: 110px;
+  width: 140px;
+  height: 140px;
   object-fit: contain;
 }
